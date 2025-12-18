@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+        <div class="card-body p-4">
+        <h4 class="mb-4" style="font-weight: 700;">
+          <i class="bi bi-{% if medicine %}pencil-square{% else %}plus-circle{% endif %}"></i> 
+          {{ medicine and "编辑药品" or "新增药品" }}
+        </h4>
+        <form method="post" enctype="multipart/form-data">
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="name">
+                <i class="bi bi-tag"></i> 药品名称 <span class="text-danger">*</span>
+              </label>
+              <input type="text" class="form-control" id="name" name="name" required 
+                     value="{{ medicine.name if medicine else '' }}" 
+                     placeholder="请输入药品名称">
+            </div>
+            
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="category">
+                <i class="bi bi-grid"></i> 药品分类
+              </label>
+              <select class="form-select" id="category" name="category">
+                <option value="处方药" {% if medicine and medicine.category == "处方药" %}selected{% endif %}>处方药</option>
+                <option value="非处方药" {% if medicine and medicine.category == "非处方药" %}selected{% endif %}>非处方药</option>
+                <option value="保健品" {% if medicine and medicine.category == "保健品" %}selected{% endif %}>保健品</option>
+                <option value="中药" {% if medicine and medicine.category == "中药" %}selected{% endif %}>中药</option>
+                <option value="外用药" {% if medicine and medicine.category == "外用药" %}selected{% endif %}>外用药</option>
+                <option value="其他" {% if not medicine or medicine.category == "其他" %}selected{% endif %}>其他</option>
+              </select>
+            </div>
+            
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="stock">
+                <i class="bi bi-box"></i> 库存数量
+              </label>
+              <input type="number" class="form-control" id="stock" name="stock" min="0" 
+                     value="{{ medicine.stock if medicine else 0 }}" 
+                     placeholder="0">
+            </div>
+            
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="production_date">
+                <i class="bi bi-calendar-event"></i> 生产日期
+              </label>
+              <input type="date" class="form-control" id="production_date" name="production_date" 
+                     value="{{ medicine.production_date.strftime('%Y-%m-%d') if medicine and medicine.production_date else '' }}">
+            </div>
+            
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="expiry_date">
+                <i class="bi bi-calendar-x"></i> 过期日期
+              </label>
+              <input type="date" class="form-control" id="expiry_date" name="expiry_date" 
+                     value="{{ medicine.expiry_date.strftime('%Y-%m-%d') if medicine and medicine.expiry_date else '' }}">
+            </div>
+            
+            <div class="col-12">
+              <label class="form-label" for="description">
+                <i class="bi bi-card-text"></i> 说明/备注
+              </label>
+              <textarea class="form-control" id="description" name="description" rows="4" 
+                        placeholder="请输入药品说明、用法用量、注意事项等...">{{ medicine.description if medicine else '' }}</textarea>
+            </div>
+            
+            <div class="col-12">
+              <label class="form-label">
+                <i class="bi bi-image"></i> 药品图片
+              </label>
+              {% if medicine and medicine.image_filename %}
+              <div class="mb-3">
+                <img src="{{ url_for('uploaded_file', filename=medicine.image_filename) }}" 
+                     alt="{{ medicine.name }}" 
+                     style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 2px solid #dee2e6;">
+                <div class="form-check mt-2">
+                  <input class="form-check-input" type="checkbox" id="delete_image" name="delete_image" value="1">
+                  <label class="form-check-label text-danger" for="delete_image">
+                    <i class="bi bi-trash"></i> 删除当前图片
+                  </label>
+                </div>
+              </div>
+              {% endif %}
+              <input type="file" class="form-control" id="image" name="image" 
+                     accept="image/png,image/jpeg,image/jpg,image/gif,image/webp">
+              <small class="text-muted">支持 PNG、JPG、GIF、WEBP 格式，最大 5MB</small>
+            </div>
+          </div>
+          
+          <div class="d-flex justify-content-between flex-wrap gap-2 mt-4 pt-3 border-top">
+            <a class="btn btn-outline-secondary" href="{{ url_for('list_medicines') }}">
+              <i class="bi bi-arrow-left"></i> 返回列表
+            </a>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle"></i> 保存
+            </button>
+          </div>
+        </form>
+      </div>
+</div>
+{% endblock %}
