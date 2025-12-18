@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  medicine-app:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - ADMIN_PASSWORD=changeme  # 请修改为强密码
+      - SECRET_KEY=your-secret-key  # 请修改为随机字符串
+    volumes:
+      - ./data.db:/app/data.db  # 持久化SQLite数据库
+    restart: unless-stopped
+    networks:
+      - medicine-app-network
+
+networks:
+  medicine-app-network:
+    driver: bridge
